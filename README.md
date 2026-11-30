@@ -28,12 +28,3 @@
 2. O servidor iniciará por padrão no endereço `127.0.0.1:8080`.
 3. Abra o arquivo `src/frontend/index.html` no seu navegador.
 4. A interface se conectará automaticamente ao servidor pelo endereço `ws://127.0.0.1:8080`.
-
-> **Nota:** Para alterar o endereço ou a porta, configure a variável de ambiente `CHAT_ADDR` e atualize a URL do WebSocket no arquivo `index.html`.
-
-## Estrutura de pastas
-* `src/main.rs` — Contém a lógica do servidor, o gerenciamento de conexões e o estado do chat.
-* `src/frontend/index.html` — Contém a estrutura da interface e a comunicação com o WebSocket.
-* `src/frontend/style.css` — Contém os estilos visuais da página.
-* `Cargo.toml` — Lista as dependências e configurações do projeto Rust.
-* `Cargo.lock` — Guarda as versões exatas das dependências instaladas.
