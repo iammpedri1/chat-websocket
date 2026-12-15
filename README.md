@@ -1,30 +1,20 @@
-# Chat WebSocket
+# Rust WebSocket Chat
 
-## O que construí?
-* Um servidor WebSocket capaz de lidar com múltiplas conexões simultâneas.
-* Salas de bate-papo nomeadas com distribuição de mensagens via **Pub/Sub**.
-* Rastreador de presença de usuários (notificações de entrada e saída).
+Servidor de chat em tempo real escrito em Rust, com Tokio e WebSocket. Várias conexões podem participar de uma sala global; as mensagens são distribuídas por um canal broadcast no modelo Pub/Sub.
 
-## O que é Pub/Sub?
-É um mecanismo de mensageria que entrega a mensagem enviada por um usuário para todos os outros que estão na mesma sala, sem que quem recebe precise saber diretamente quem a enviou.
+## Funcionalidades
 
-## Como o projeto funciona?
-* O servidor é desenvolvido em **Rust** e utiliza o **Tokio** para gerenciar várias conexões assíncronas ao mesmo tempo.
-* Cada pessoa que entra no chat permanece conectada via **WebSocket**.
-* As mensagens são distribuídas por um canal `broadcast`, que atua no modelo *Pub/Sub*.
-* Por enquanto, existe apenas uma sala global (os apelidos não criam salas separadas).
+- Entrada com apelido único e notificações de entrada e saída.
+- Mensagens de até 500 caracteres.
+- `/usuarios` lista as pessoas conectadas e `/sair` encerra a conexão.
+- Interface web em `src/frontend/index.html`.
 
-## O que dá para fazer?
-* Escolher um apelido para entrar no chat (apelidos repetidos são recusados).
-* Enviar mensagens de até **500 caracteres**.
-* Usar o comando `/usuarios` para ver quem está conectado no momento.
-* Usar o comando `/sair` para desconectar do chat.
+## Executar
 
-## Como executar?
-1. Abra o terminal na pasta raiz do projeto e execute:
-   ```bash
-   cargo run
-   ```
-2. O servidor iniciará por padrão no endereço `127.0.0.1:8080`.
-3. Abra o arquivo `src/frontend/index.html` no seu navegador.
-4. A interface se conectará automaticamente ao servidor pelo endereço `ws://127.0.0.1:8080`.
+Instale o toolchain Rust e, na raiz do repositório, rode:
+
+```sh
+cargo run
+```
+
+O servidor usa `127.0.0.1:8080` por padrão. Abra `src/frontend/index.html` no navegador para conectar a interface. O chat atual usa uma sala única; apelidos não criam salas separadas.
