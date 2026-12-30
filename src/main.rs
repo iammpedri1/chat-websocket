@@ -89,17 +89,19 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
         .await;
 
     let apelido = loop {
-        let apelido = match leitor.next().await {
-            Some(Ok(msg)) => {
-                let texto = msg.to_text().unwrap_or("Anônimo");
-                let limpo = texto.split_whitespace().collect::<Vec<_>>().join(" ");
-                if limpo.is_empty() {
-                    "Anônimo".to_string()
-                } else {
-                    limpo.chars().take(20).collect()
-                }
+        let texto = loop {
+            match leitor.next().await {
+                Some(Ok(Message::Text(texto))) => break texto,
+                Some(Ok(Message::Ping(_) | Message::Pong(_))) => continue,
+                _ => return,
             }
-            _ => return,
+        };
+
+        let limpo = texto.split_whitespace().collect::<Vec<_>>().join(" ");
+        let apelido = if limpo.is_empty() {
+            "Anônimo".to_string()
+        } else {
+            limpo.chars().take(20).collect()
         };
 
         if apelido.eq_ignore_ascii_case("sistema") {
