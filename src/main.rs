@@ -54,10 +54,17 @@ impl EstadoChat {
     }
 
     fn listar_usuarios(&self) -> Vec<String> {
-        self.usuarios
+        let mut usuarios: Vec<String> = self
+            .usuarios
             .lock()
             .map(|u| u.values().cloned().collect())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        usuarios.sort();
+        usuarios
+    }
+
+    fn texto_usuarios(&self) -> String {
+        format!("Usuários online: {}", self.listar_usuarios().join(", "))
     }
 
     fn enviar_mensagem(&self, remetente: &str, conteudo: &str) {
@@ -129,11 +136,8 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
 
     estado.enviar_mensagem("Sistema", &format!("{} entrou no chat", apelido));
 
-    let usuarios = estado.listar_usuarios();
     let _ = escritor
-        .send(Message::Text(
-            format!("Usuários online: {}", usuarios.join(", ")).into(),
-        ))
+        .send(Message::Text(estado.texto_usuarios().into()))
         .await;
 
     let mut receptor = estado.transmissor.subscribe();
@@ -147,11 +151,8 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
                     Some(Ok(Message::Text(texto))) => {
                         let texto = texto.trim().to_string();
                         if texto == "/usuarios" {
-                            let usuarios = estado.listar_usuarios();
                             let _ = escritor
-                                .send(Message::Text(
-                                    format!("Usuários online: {}", usuarios.join(", ")).into(),
-                                ))
+                                .send(Message::Text(estado.texto_usuarios().into()))
                                 .await;
                         } else if texto == "/sair" {
                             let _ = escritor.send(Message::Close(None)).await;
