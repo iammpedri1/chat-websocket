@@ -136,13 +136,9 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
 
     estado.enviar_mensagem("Sistema", &format!("{} entrou no chat", apelido));
 
-    let _ = escritor
-        .send(Message::Text(estado.texto_usuarios().into()))
-        .await;
+    let _ = escritor.send(Message::Text(estado.texto_usuarios())).await;
 
     let mut receptor = estado.transmissor.subscribe();
-    let apelido_clone = apelido.clone();
-    let endereco_clone = endereco.clone();
 
     loop {
         tokio::select! {
@@ -152,14 +148,14 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
                         let texto = texto.trim().to_string();
                         if texto == "/usuarios" {
                             let _ = escritor
-                                .send(Message::Text(estado.texto_usuarios().into()))
+                                .send(Message::Text(estado.texto_usuarios()))
                                 .await;
                         } else if texto == "/sair" {
                             let _ = escritor.send(Message::Close(None)).await;
                             break;
                         } else if !texto.is_empty() {
                             let limpo: String = texto.chars().take(500).collect();
-                            estado.enviar_mensagem(&apelido_clone, &limpo);
+                            estado.enviar_mensagem(&apelido, &limpo);
                         }
                     }
                     Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
@@ -169,21 +165,20 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
             resultado = receptor.recv() => {
                 match resultado {
                     Ok(mensagem) => {
-                        if mensagem.remetente != apelido_clone {
-                            if escritor
-                                .send(Message::Text(mensagem.formatada().into()))
+                        if mensagem.remetente != apelido
+                            && escritor
+                                .send(Message::Text(mensagem.formatada()))
                                 .await
                                 .is_err()
-                            {
-                                break;
-                            }
+                        {
+                            break;
                         }
                     }
                     Err(broadcast::error::RecvError::Lagged(quantidade)) => {
                         let aviso = format!(
                             "Sistema: você perdeu {quantidade} mensagens; reconecte para sincronizar."
                         );
-                        if escritor.send(Message::Text(aviso.into())).await.is_err() {
+                        if escritor.send(Message::Text(aviso)).await.is_err() {
                             break;
                         }
                     }
@@ -192,10 +187,10 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
             }
         }
     }
-    if let Some(apelido) = estado.remover_usuario(&endereco_clone) {
+    if let Some(apelido) = estado.remover_usuario(&endereco) {
         estado.enviar_mensagem("Sistema", &format!("{} saiu do chat", apelido));
     }
-    println!("Conexão encerrada: {}", endereco_clone);
+    println!("Conexão encerrada: {}", endereco);
 }
 
 #[tokio::main]
