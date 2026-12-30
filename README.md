@@ -12,7 +12,7 @@ Sala de conversa em tempo real para trocar mensagens com apelidos, sem cadastro.
 
 - Conversa em tempo real numa sala única
 - Apelido único para cada pessoa; apelido em uso é recusado
-- Aviso na conversa quando alguém entra
+- Aviso na conversa quando alguém entra ou sai
 - Lista de quem está na sala com `/usuarios`
 - Mensagens com horário e nome de quem enviou
 
