@@ -4,8 +4,6 @@
 
 Sala de conversa em tempo real para trocar mensagens com apelidos, sem cadastro.
 
-Status: projeto de estudo, para rodar localmente.
-
 ## Demonstração
 
 ![Demonstração do projeto](docs/demo.svg)
@@ -39,11 +37,7 @@ src/frontend/index.html
 
 ## Uso
 
-Numa janela, entre com o apelido "Ana"; na outra, com "Bruno". Se a Ana escrever "Oi, Bruno! Tudo bem?", a mensagem aparece na janela do Bruno com o horário e o nome dela. Para ver quem está na sala, envie `/usuarios`.
-
-## Contribuição
-
-Sugestões e relatos de problema são bem-vindos pelas issues do repositório.
+Ana e Bruno estão na sala; Ana envia "Oi, Bruno! Tudo bem?" e a mensagem aparece na janela do Bruno com o horário e o nome dela.
 
 ## Licença
 
