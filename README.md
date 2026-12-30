@@ -1,5 +1,7 @@
 # Chat
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Sala de conversa em tempo real para trocar mensagens com apelidos, sem cadastro.
 
 Status: projeto de estudo, para rodar localmente.
@@ -42,3 +44,7 @@ Numa janela, entre com o apelido "Ana"; na outra, com "Bruno". Se a Ana escrever
 ## Contribuição
 
 Sugestões e relatos de problema são bem-vindos pelas issues do repositório.
+
+## Licença
+
+Este projeto está sob a licença MIT — veja o arquivo [LICENSE](LICENSE).
