@@ -1,20 +1,27 @@
-# Rust WebSocket Chat
+# Chat
 
-Servidor de chat em tempo real escrito em Rust, com Tokio e WebSocket. Várias conexões podem participar de uma sala global; as mensagens são distribuídas por um canal broadcast no modelo Pub/Sub.
+Uma sala de conversa em tempo real. Abra em duas janelas, escolha um apelido em cada uma e troque mensagens na hora.
 
-## Funcionalidades
+## Demonstração
 
-- Entrada com apelido único e notificações de entrada e saída.
-- Mensagens de até 500 caracteres.
-- `/usuarios` lista as pessoas conectadas e `/sair` encerra a conexão.
-- Interface web em `src/frontend/index.html`.
+![Demonstração do projeto](docs/demo.svg)
 
-## Executar
+## O que ele faz
 
-Instale o toolchain Rust e, na raiz do repositório, rode:
+- Conversa em tempo real entre duas ou mais janelas, numa sala única.
+- Cada pessoa entra com um apelido, e um apelido que já está em uso é recusado.
+- Avisa na conversa quando alguém entra na sala.
+- Mostra quem está na sala com o botão `/usuarios`.
+- Cada mensagem aparece com o horário e o nome de quem enviou.
+
+## Como rodar
 
 ```sh
 cargo run
 ```
 
-O servidor usa `127.0.0.1:8080` por padrão. Abra `src/frontend/index.html` no navegador para conectar a interface. O chat atual usa uma sala única; apelidos não criam salas separadas.
+Depois, abra em duas janelas do navegador o arquivo abaixo e escolha um apelido em cada uma:
+
+```
+src/frontend/index.html
+```
