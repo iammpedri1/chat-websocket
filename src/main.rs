@@ -176,7 +176,8 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
                     }
                     Err(broadcast::error::RecvError::Lagged(quantidade)) => {
                         let aviso = format!(
-                            "Sistema: você perdeu {quantidade} mensagens; reconecte para sincronizar."
+                            "[{}] Sistema: você perdeu {quantidade} mensagens; reconecte para sincronizar.",
+                            chrono::Local::now().format("%H:%M:%S")
                         );
                         if escritor.send(Message::Text(aviso)).await.is_err() {
                             break;

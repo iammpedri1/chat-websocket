@@ -68,7 +68,8 @@
         apelidoPendente = null;
       }
 
-      const tipo = event.data.includes("Sistema:") || event.data.startsWith("Usuários online:") || event.data.startsWith("Bem-vindo")
+      const doSistema = /^\[\d{2}:\d{2}:\d{2}\] Sistema: /.test(event.data);
+      const tipo = doSistema || event.data.startsWith("Usuários online:") || event.data.startsWith("Bem-vindo")
         ? "sistema"
         : "recebida";
       adicionarMensagem(event.data, tipo);
