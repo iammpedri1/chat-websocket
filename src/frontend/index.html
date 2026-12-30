@@ -32,6 +32,9 @@
     const btnUsuarios = document.getElementById("btn-usuarios");
 
     let apelidoDefinido = false;
+    let apelidoPendente = null;
+    let conectou = false;
+    let saiu = false;
 
     function adicionarMensagem(texto, tipo = "recebida") {
       const div = document.createElement("div");
@@ -42,19 +45,27 @@
     }
 
     ws.onopen = () => {
+      conectou = true;
       statusEl.textContent = "Conectado";
       statusEl.className = "status conectado";
       btnEnviar.disabled = false;
-      btnUsuarios.disabled = false;
       input.focus();
     };
 
     ws.onmessage = (event) => {
-      if (event.data.startsWith("Esse apelido já está em uso")) {
-        apelidoDefinido = false;
+      if (event.data.startsWith("Esse apelido")) {
+        apelidoPendente = null;
         input.placeholder = "Escolha outro apelido...";
         adicionarMensagem(event.data, "sistema");
         return;
+      }
+
+      if (apelidoPendente && event.data.startsWith("Usuários online:")) {
+        apelidoDefinido = true;
+        input.placeholder = "Digite sua mensagem...";
+        btnUsuarios.disabled = false;
+        adicionarMensagem(`Você entrou como: ${apelidoPendente}`, "sistema");
+        apelidoPendente = null;
       }
 
       const tipo = event.data.includes("Sistema:") || event.data.startsWith("Usuários online:") || event.data.startsWith("Bem-vindo")
@@ -68,21 +79,27 @@
       statusEl.className = "status desconectado";
       btnEnviar.disabled = true;
       btnUsuarios.disabled = true;
-      adicionarMensagem("Conexão encerrada pelo servidor.", "sistema");
+      if (saiu) {
+        adicionarMensagem("Você saiu do chat.", "sistema");
+      } else if (conectou) {
+        adicionarMensagem("Conexão encerrada pelo servidor.", "sistema");
+      } else {
+        adicionarMensagem("Não foi possível conectar. O servidor está rodando?", "sistema");
+      }
     };
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const texto = input.value.trim();
-      if (!texto || ws.readyState !== WebSocket.OPEN) return;
+      if (!texto || apelidoPendente || ws.readyState !== WebSocket.OPEN) return;
 
       ws.send(texto);
 
       if (!apelidoDefinido) {
-        apelidoDefinido = true;
-        input.placeholder = "Digite sua mensagem...";
-        adicionarMensagem(`Você entrou como: ${texto}`, "sistema");
-      } else if (texto !== "/usuarios" && texto !== "/sair") {
+        apelidoPendente = texto;
+      } else if (texto === "/sair") {
+        saiu = true;
+      } else if (texto !== "/usuarios") {
         const hora = new Date().toLocaleTimeString("pt-BR", { hour12: false });
         adicionarMensagem(`[${hora}] Você: ${texto}`, "enviada");
       }
@@ -91,7 +108,7 @@
     });
 
     btnUsuarios.addEventListener("click", () => {
-      if (ws.readyState === WebSocket.OPEN) {
+      if (apelidoDefinido && ws.readyState === WebSocket.OPEN) {
         ws.send("/usuarios");
       }
     });
