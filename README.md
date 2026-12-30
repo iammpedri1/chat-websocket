@@ -1,6 +1,8 @@
 # Chat
 
-Sala de conversa em tempo real: abra em duas janelas, escolha um apelido em cada uma e troque mensagens na hora.
+Sala de conversa em tempo real para trocar mensagens com apelidos, sem cadastro.
+
+Status: projeto de estudo, para rodar localmente.
 
 ## Demonstração
 
@@ -13,6 +15,11 @@ Sala de conversa em tempo real: abra em duas janelas, escolha um apelido em cada
 - Aviso na conversa quando alguém entra
 - Lista de quem está na sala com `/usuarios`
 - Mensagens com horário e nome de quem enviou
+
+## Pré-requisitos
+
+- Rust instalado (o projeto usa a edição 2024 e não fixa uma versão exata)
+- Um navegador para abrir a página da conversa
 
 ## Como executar
 
@@ -27,3 +34,11 @@ Depois, abra o arquivo abaixo em duas janelas do navegador e escolha um apelido 
 ```
 src/frontend/index.html
 ```
+
+## Uso
+
+Numa janela, entre com o apelido "Ana"; na outra, com "Bruno". Se a Ana escrever "Oi, Bruno! Tudo bem?", a mensagem aparece na janela do Bruno com o horário e o nome dela. Para ver quem está na sala, envie `/usuarios`.
+
+## Contribuição
+
+Sugestões e relatos de problema são bem-vindos pelas issues do repositório.
