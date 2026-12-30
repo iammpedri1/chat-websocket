@@ -154,13 +154,14 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
                                 ))
                                 .await;
                         } else if texto == "/sair" {
+                            let _ = escritor.send(Message::Close(None)).await;
                             break;
                         } else if !texto.is_empty() {
                             let limpo: String = texto.chars().take(500).collect();
                             estado.enviar_mensagem(&apelido_clone, &limpo);
                         }
                     }
-                    Some(Ok(Message::Close(_))) | None => break,
+                    Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
                     _ => {}
                 }
             }
