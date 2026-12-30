@@ -91,15 +91,24 @@ async fn tratar_conexao(stream: TcpStream, endereco: String, estado: Arc<EstadoC
     let apelido = loop {
         let apelido = match leitor.next().await {
             Some(Ok(msg)) => {
-                let texto = msg.to_text().unwrap_or("Anônimo").trim().to_string();
-                if texto.is_empty() {
+                let texto = msg.to_text().unwrap_or("Anônimo");
+                let limpo = texto.split_whitespace().collect::<Vec<_>>().join(" ");
+                if limpo.is_empty() {
                     "Anônimo".to_string()
                 } else {
-                    texto.chars().take(20).collect()
+                    limpo.chars().take(20).collect()
                 }
             }
             _ => return,
         };
+
+        if apelido.eq_ignore_ascii_case("sistema") {
+            let aviso = "Esse apelido não pode ser usado. Escolha outro.";
+            if escritor.send(Message::Text(aviso.into())).await.is_err() {
+                return;
+            }
+            continue;
+        }
 
         match estado.adicionar_usuario(&endereco, &apelido) {
             Ok(true) => break apelido,
