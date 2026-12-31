@@ -2,7 +2,7 @@
 
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-Sala de conversa em tempo real, com o nome de cada pessoa nas mensagens e sem cadastro.
+Sala de conversa em tempo real para trocar mensagens com seu nome, sem cadastro.
 
 ## Demonstração
 
@@ -10,9 +10,9 @@ Sala de conversa em tempo real, com o nome de cada pessoa nas mensagens e sem ca
 
 ## Funcionalidades
 
-- Nome único para cada pessoa; nome já em uso na sala é recusado
+- Nome único para cada pessoa; nome em uso é recusado
+- Lista de quem está na sala, atualizada quando alguém entra ou sai
 - Aviso na conversa quando alguém entra ou sai
-- Lista de quem está na sala com `/usuarios`
 - Mensagens com horário e nome de quem enviou
 
 ## Como executar
@@ -25,7 +25,7 @@ cd chat-websocket
 cargo run
 ```
 
-Depois, abra `src/frontend/index.html` no navegador.
+Depois, abra `src/frontend/index.html` no navegador e entre com seu nome.
 
 ## Uso
 
