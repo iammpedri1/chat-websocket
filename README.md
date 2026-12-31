@@ -2,7 +2,7 @@
 
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-Sala de conversa em tempo real para trocar mensagens com apelidos, sem cadastro.
+Sala de conversa em tempo real, com o nome de cada pessoa nas mensagens e sem cadastro.
 
 ## Demonstração
 
@@ -10,7 +10,7 @@ Sala de conversa em tempo real para trocar mensagens com apelidos, sem cadastro.
 
 ## Funcionalidades
 
-- Apelido único para cada pessoa; apelido em uso é recusado
+- Nome único para cada pessoa; nome já em uso na sala é recusado
 - Aviso na conversa quando alguém entra ou sai
 - Lista de quem está na sala com `/usuarios`
 - Mensagens com horário e nome de quem enviou
@@ -25,11 +25,15 @@ cd chat-websocket
 cargo run
 ```
 
-Depois, abra `src/frontend/index.html` no navegador e escolha um apelido.
+Depois, abra `src/frontend/index.html` no navegador.
 
 ## Uso
 
-Ana e Bruno estão na sala; Ana envia "Oi, Bruno! Tudo bem?" e a mensagem aparece na janela do Bruno com o horário e o nome dela.
+Na sala, a conversa aparece assim, com o horário de cada mensagem:
+
+> [20:15:03] Pedro: Oi, Maria! Tudo bem?
+>
+> [20:15:10] Maria: Oi, Pedro! Tudo bem, e você?
 
 ## Licença
 
