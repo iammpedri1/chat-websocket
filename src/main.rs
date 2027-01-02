@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::broadcast;
 use tokio_tungstenite::tungstenite::{Message, protocol::WebSocketConfig};
@@ -79,6 +79,9 @@ const PING_INTERVALO: Duration = Duration::from_secs(30);
 const OCIOSO_TIMEOUT: Duration = Duration::from_secs(75);
 /// Escrever para um cliente que parou de ler também tem prazo.
 const ESCRITA_TIMEOUT: Duration = Duration::from_secs(10);
+/// Teto dos cabeçalhos de um pedido HTTP (página/CSS/JS). Pedido de
+/// navegador, mesmo atrás de proxy de hospedagem, fica bem abaixo disso.
+const PEDIDO_HTTP_MAX_BYTES: usize = 32 * 1024;
 
 /// Prazos de uma conexão (separados para os testes usarem prazos curtos).
 #[derive(Clone, Copy)]
@@ -899,8 +902,38 @@ fn cancelar_envio(estado: &EstadoChat, envio: &mut Option<EnvioEmAndamento>) {
     }
 }
 
+/// Lê e descarta os cabeçalhos do pedido HTTP, até a linha em branco.
+///
+/// Isto é obrigatório antes de responder: fechar o socket com pedido não
+/// lido faz o sistema mandar um RST, que descarta o que ainda não foi
+/// entregue do outro lado — atrás do proxy da hospedagem, o CSS e o JS
+/// chegavam cortados em 4096 bytes e a página abria sem estilo e sem
+/// funcionar. Com teto de tamanho: cabeçalho gigante é recusado.
+async fn consumir_cabecalhos_http(stream: &mut TcpStream) -> bool {
+    let mut lido: Vec<u8> = Vec::new();
+    let mut pedaco = [0u8; 1024];
+    loop {
+        if lido.windows(4).any(|janela| janela == b"\r\n\r\n")
+            || lido.windows(2).any(|janela| janela == b"\n\n")
+        {
+            return true;
+        }
+        if lido.len() > PEDIDO_HTTP_MAX_BYTES {
+            return false;
+        }
+        match stream.read(&mut pedaco).await {
+            Ok(0) => return !lido.is_empty(),
+            Ok(n) => lido.extend_from_slice(&pedaco[..n]),
+            Err(_) => return false,
+        }
+    }
+}
+
 /// Responde um pedido HTTP simples (página, estilo, script ou saúde).
 async fn responder_http(mut stream: TcpStream, caminho: &str) {
+    if !consumir_cabecalhos_http(&mut stream).await {
+        return;
+    }
     let (status, tipo, corpo) = match caminho {
         "/" | "/index.html" => ("200 OK", "text/html; charset=utf-8", HTML),
         "/style.css" => ("200 OK", "text/css; charset=utf-8", CSS),
@@ -912,12 +945,28 @@ async fn responder_http(mut stream: TcpStream, caminho: &str) {
             "não encontrado",
         ),
     };
-    let resposta = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{corpo}",
+    let cabecalho = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         corpo.len()
     );
-    let _ = stream.write_all(resposta.as_bytes()).await;
+    if stream.write_all(cabecalho.as_bytes()).await.is_err()
+        || stream.write_all(corpo.as_bytes()).await.is_err()
+    {
+        return;
+    }
+    // Fecha só o lado de escrita (o cliente vê o fim da resposta) e drena
+    // qualquer resto que o cliente tenha mandado, com teto e prazo curto:
+    // fechar com dado não lido geraria o RST que corta a resposta.
     let _ = stream.shutdown().await;
+    let mut resto = [0u8; 1024];
+    let mut drenado = 0usize;
+    while drenado <= PEDIDO_HTTP_MAX_BYTES {
+        match tokio::time::timeout(Duration::from_millis(200), stream.read(&mut resto)).await {
+            Ok(Ok(0)) | Err(_) => break,
+            Ok(Ok(n)) => drenado += n,
+            Ok(Err(_)) => break,
+        }
+    }
 }
 
 /// Decide o que a conexão quer: página HTTP ou WebSocket.
@@ -1512,6 +1561,34 @@ mod testes {
         assert_eq!(lidos, 0);
         tokio::time::sleep(Duration::from_millis(50)).await;
         assert_eq!(*estado.conexoes.lock().unwrap(), 0);
+    }
+
+    #[tokio::test]
+    async fn arquivo_grande_chega_inteiro_com_pedido_nao_lido() {
+        use tokio::io::AsyncReadExt;
+        let (_estado, endereco) = subir_servidor(PRAZOS_PADRAO).await;
+        let mut socket = TcpStream::connect(endereco).await.unwrap();
+        // Pedido com cabeçalho grande, como o de um proxy: se o servidor
+        // responder e fechar sem ler o pedido, o sistema manda RST e a
+        // resposta grande (CSS/JS) chega truncada em quem está do outro
+        // lado. Esperar antes de ler imita o proxy lento da hospedagem.
+        let pedido = format!(
+            "GET /style.css HTTP/1.1\r\nHost: exemplo\r\nX-Enchimento: {}\r\nConnection: close\r\n\r\n",
+            "a".repeat(8192)
+        );
+        socket.write_all(pedido.as_bytes()).await.unwrap();
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let mut resposta = Vec::new();
+        let lidos = tokio::time::timeout(Duration::from_secs(5), socket.read_to_end(&mut resposta))
+            .await
+            .expect("resposta deveria terminar")
+            .expect("resposta não pode vir cortada por RST");
+        assert!(lidos > CSS.len(), "resposta truncada: {lidos} bytes");
+        assert!(
+            resposta.ends_with(CSS.as_bytes()),
+            "CSS deveria chegar inteiro ({} bytes)",
+            CSS.len()
+        );
     }
 
     #[tokio::test]

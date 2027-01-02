@@ -44,7 +44,7 @@ Pedro e Maria estão na sala Geral; Maria manda a foto do passeio de domingo e P
 
 ## Hospedagem
 
-O `Dockerfile` e o `render.yaml` já estão prontos para publicar no Railway Free, com o Render Free como alternativa. Na hospedagem gratuita o serviço pode dormir sem uso, então a primeira abertura pode demorar. O link público entra aqui depois da publicação.
+O chat está no ar em https://chat-websocket-production-d88f4457.up.railway.app (Railway Free). Na hospedagem gratuita o serviço pode dormir sem uso, então a primeira abertura pode demorar. O `Dockerfile` e o `render.yaml` também permitem publicar em outro lugar, como o Render Free.
 
 ## Licença
 
