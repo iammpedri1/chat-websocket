@@ -1,0 +1,8 @@
+# Alternativa de hospedagem gratuita (Render). O plano principal é o
+# Railway Free; os dois usam o mesmo Dockerfile e a variável PORT.
+services:
+  - type: web
+    name: chat-websocket
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
